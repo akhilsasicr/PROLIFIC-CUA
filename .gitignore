@@ -1,0 +1,34 @@
+# R / RStudio housekeeping
+.Rproj.user/
+.Rhistory
+.RData
+.Rhistory.bak
+
+# Local assistant/session tooling state
+.claude/
+
+# Diagnostic-only scratch work (project convention: not part of the archive
+# unless explicitly promoted to R/validation/, same as crossover_scenario_analysis.R
+# and disutility_convention_sensitivity.R were)
+scratch/
+
+# Regenerable outputs (figures, tables, the saved .rds) — reproduce via
+# `source("run_precompute.R")` per the README rather than tracking generated
+# artifacts in git history
+outputs/
+
+# Manuscript drafts — contains embedded co-author comments and pre-publication
+# content; not meant for a public code-validation repo. Remove this line if
+# you deliberately want the manuscript tracked too (e.g. a private repo).
+Manuscript/
+
+# Internal development/session log and drafting notes — not for the public repo
+WORKLOG.md
+reports/model_building_guide.Rmd
+
+# Superseded Excel workbook snapshots and unrelated presentation files —
+# only the current oracle workbook (CEA_FBLI_2026_Aug_24_v6.xlsm) is tracked
+CEA_FBLI_2026_July_31_v5.xlsm
+CEA_FBLI_2026_June_1_v4.xlsm
+Model image.pptx
+Model image.tif
