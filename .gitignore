@@ -32,3 +32,7 @@ CEA_FBLI_2026_July_31_v5.xlsm
 CEA_FBLI_2026_June_1_v4.xlsm
 Model image.pptx
 Model image.tif
+
+# Raw parameter-derivation/audit workbook — working file, not part of the
+# R-vs-Excel validation itself
+data/ParameterSheet_ProlificModel_20251212.xlsx

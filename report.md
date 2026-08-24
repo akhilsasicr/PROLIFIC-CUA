@@ -2,13 +2,9 @@
 
 ## Root-cause analysis: why `heemod` and `hesim` diverge from Base R/Excel
 
-**Date:** 2026-07-31 (root-cause analysis); **numbers refreshed 2026-08-24** against the
-corrected base case (recurrent-MI probability fix, updated cost parameters, SRS 2020-2024
-background mortality)  
-**Method:** deterministic cross-engine comparison, both horizons, all three engines run
-against identical input parameters (`scratch/diagnose_gap.R`, root-cause diagnosis; results
-below refreshed via a direct re-run of all three engines)  
-**Reference engine:** Base R (`engine_baseR.R`), validated exact vs Excel  
+**Date:** 2026-07-31, numbers refreshed 2026-08-24 after base-case parameter corrections.
+**Method:** deterministic comparison of all three engines, both horizons, on identical input parameters.
+**Reference engine:** Base R (`engine_baseR.R`), validated exact vs Excel.
 
 ---
 
@@ -29,16 +25,9 @@ Three independent root causes explain the ICER discrepancies between `heemod`/`h
 | 10-year | 77,000 | 76,114 | -1.15% | 75,451 | -2.01% |
 | Lifetime | 407 | -9 | n/a (see note) | 452 | +10.98% |
 
-> **Note on the lifetime %Δ column:** with the corrected base case, the lifetime ICER is no
-> longer strongly negative (dominant) — it's a small positive number (407), because
-> incremental cost is now small and positive rather than large and negative. This makes a
-> plain %Δ on the ICER itself unstable/misleading at this horizon (heemod's incremental cost
-> flips sign entirely, from +13.99M to -0.32M, producing a nonsensical -102% "deviation" on an
-> ICER that isn't comparable in the usual sense). Compare the underlying incremental
-> cost/QALY numbers directly instead (below), not the ICER ratio.
->
-> Unlike the 2026-07-31 run, 80-year and Lifetime are no longer reported as separate rows —
-> they were always identical (`120 - age_start(40) = 80 cycles`), consolidated here.
+Note: the lifetime ICER is now small and positive (407) instead of strongly negative, since incremental cost flipped from negative to positive after the base-case correction. A plain %Δ isn't meaningful here — heemod's incremental cost also changes sign, so its "deviation" is not a real comparison. Compare the incremental cost/QALY figures directly instead (below).
+
+80-year and Lifetime are the same horizon (`120 - age_start(40) = 80 cycles`) and are shown as one row here.
 
 ### Full cost/QALY breakdown by engine and horizon
 
@@ -271,7 +260,7 @@ This is a design property of both `heemod` and `hesim` — they don't distinguis
 | heemod | ~4% | ~0.3% |
 | hesim | ~3% | ~6% |
 
-The cost-effectiveness conclusion (cost-effective at both the 10-year and lifetime horizons — the lifetime result is no longer dominant/cost-saving post-correction, see note above) is **unchanged in direction** across all three engines at both horizons.
+All three engines agree the intervention is cost-effective at both horizons. The lifetime result is no longer dominant/cost-saving after the base-case correction (see note above), but the conclusion holds across all three engines.
 
 ---
 
