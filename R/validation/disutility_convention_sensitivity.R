@@ -189,3 +189,20 @@ cat("\nManuscript-reported comparison figures (for reference, pre-numbers-regene
     "10-year +0.72%, lifetime -0.25%. Re-run this script after any base-case parameter change ",
     "(e.g. the recurrent-MI probability correction) and update Supplementary Appendix S1.4 with ",
     "the refreshed percentages before submission.\n")
+
+# ── Save results — this script only printed to console before; nothing was
+# persisted to outputs/, so a rerun after a parameter change left no artifact
+# to point to. ──────────────────────────────────────────────────────────────
+out_dir <- here::here("outputs", "validation")
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+pct_change_df <- do.call(rbind, lapply(names(horizons), function(h_name) {
+  icer_surv  <- results$icer[results$horizon == h_name & results$convention == "survivor"]
+  icer_total <- results$icer[results$horizon == h_name & results$convention == "total"]
+  data.frame(horizon = h_name, icer_survivor = icer_surv, icer_total = icer_total,
+             pct_change = (icer_total - icer_surv) / abs(icer_surv) * 100)
+}))
+writexl::write_xlsx(
+  list(results = results, pct_change = pct_change_df),
+  file.path(out_dir, "disutility_convention_sensitivity.xlsx")
+)
+cat("\nResults saved to", file.path(out_dir, "disutility_convention_sensitivity.xlsx"), "\n")

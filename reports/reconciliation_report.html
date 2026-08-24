@@ -1461,7 +1461,7 @@ Reconciliation and Cross-Engine Validation Report</h1>
 reference workbook</h3>
 <h4 class="author">[AUTHOR NAME(S) — to be completed before
 circulation]</h4>
-<h4 class="date">Generated 31 July 2026</h4>
+<h4 class="date">Generated 24 August 2026</h4>
 
 </div>
 
@@ -1499,7 +1499,7 @@ independently re-implemented in R in three forms:</p>
 <tbody>
 <tr class="odd">
 <td align="left"><strong>Excel workbook</strong></td>
-<td align="left"><code>CEA_FBLI_2026_July_31_v5.xlsm</code></td>
+<td align="left"><code>CEA_FBLI_2026_Aug_24_v6.xlsm</code></td>
 <td align="left">Reference implementation (“oracle”)</td>
 </tr>
 <tr class="even">
@@ -1647,7 +1647,7 @@ trace-level divergence between engines (Section 5).</p>
 <h1>3. Reference values read from the Excel workbook</h1>
 <table>
 <caption>Reference values read from
-<code>CEA_FBLI_2026_July_31_v5.xlsm</code>, sheet ‘Base-case
+<code>CEA_FBLI_2026_Aug_24_v6.xlsm</code>, sheet ‘Base-case
 results’.</caption>
 <thead>
 <tr class="header">
@@ -1661,26 +1661,26 @@ results’.</caption>
 <tr class="odd">
 <td align="left">10-year</td>
 <td align="left">IG</td>
-<td align="right">4,146,474,793.05</td>
-<td align="right">770,440.5993</td>
+<td align="right">3,405,097,354.48</td>
+<td align="right">770,236.4050</td>
 </tr>
 <tr class="even">
 <td align="left">10-year</td>
 <td align="left">UC</td>
-<td align="right">4,045,945,964.61</td>
-<td align="right">765,153.1612</td>
+<td align="right">2,997,174,605.07</td>
+<td align="right">764,938.7320</td>
 </tr>
 <tr class="odd">
 <td align="left">Lifetime (80 cycles)</td>
 <td align="left">IG</td>
-<td align="right">12,409,466,289.59</td>
-<td align="right">1,790,932.8452</td>
+<td align="right">8,846,577,515.64</td>
+<td align="right">1,794,780.1587</td>
 </tr>
 <tr class="even">
 <td align="left">Lifetime (80 cycles)</td>
 <td align="left">UC</td>
-<td align="right">13,728,136,320.17</td>
-<td align="right">1,757,063.1559</td>
+<td align="right">8,832,592,246.91</td>
+<td align="right">1,760,414.0285</td>
 </tr>
 </tbody>
 </table>
@@ -1691,17 +1691,17 @@ target the R implementations must reproduce.</p>
 </div>
 <div id="base-r-engine-exact-parity-verification" class="section level1">
 <h1>4. Base R engine — exact-parity verification</h1>
-<table>
+<table style="width:100%;">
 <caption>Base R vs Excel, both horizons. Relative tolerance
 1e-06.</caption>
 <colgroup>
 <col width="10%" />
 <col width="4%" />
-<col width="24%" />
-<col width="20%" />
-<col width="20%" />
+<col width="25%" />
+<col width="19%" />
+<col width="19%" />
 <col width="12%" />
-<col width="8%" />
+<col width="9%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1719,35 +1719,35 @@ target the R implementations must reproduce.</p>
 <td align="left">10-year</td>
 <td align="left">IG</td>
 <td align="left">Discounted cost (INR)</td>
-<td align="right">4,146,474,793.05</td>
-<td align="right">4,146,474,793.05</td>
-<td align="right">-1.91e-06</td>
+<td align="right">3,405,097,354.48</td>
+<td align="right">3,405,097,354.48</td>
+<td align="right">-4.77e-07</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="even">
 <td align="left">10-year</td>
 <td align="left">IG</td>
 <td align="left">Discounted QALYs</td>
-<td align="right">770,440.5993</td>
-<td align="right">770,440.5993</td>
-<td align="right">-2.33e-10</td>
+<td align="right">770,236.4050</td>
+<td align="right">770,236.4050</td>
+<td align="right">1.16e-10</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="odd">
 <td align="left">10-year</td>
 <td align="left">UC</td>
 <td align="left">Discounted cost (INR)</td>
-<td align="right">4,045,945,964.61</td>
-<td align="right">4,045,945,964.61</td>
-<td align="right">-9.54e-07</td>
+<td align="right">2,997,174,605.07</td>
+<td align="right">2,997,174,605.07</td>
+<td align="right">-4.77e-07</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="even">
 <td align="left">10-year</td>
 <td align="left">UC</td>
 <td align="left">Discounted QALYs</td>
-<td align="right">765,153.1612</td>
-<td align="right">765,153.1612</td>
+<td align="right">764,938.7320</td>
+<td align="right">764,938.7320</td>
 <td align="right">-1.16e-10</td>
 <td align="center">PASS</td>
 </tr>
@@ -1755,51 +1755,45 @@ target the R implementations must reproduce.</p>
 <td align="left">Lifetime</td>
 <td align="left">IG</td>
 <td align="left">Discounted cost (INR)</td>
-<td align="right">12,409,466,289.59</td>
-<td align="right">12,409,466,289.59</td>
-<td align="right">-1.53e-05</td>
+<td align="right">8,846,577,515.64</td>
+<td align="right">8,846,577,515.64</td>
+<td align="right">-1.91e-06</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="even">
 <td align="left">Lifetime</td>
 <td align="left">IG</td>
 <td align="left">Discounted QALYs</td>
-<td align="right">1,790,932.8452</td>
-<td align="right">1,790,932.8452</td>
-<td align="right">-1.63e-09</td>
+<td align="right">1,794,780.1587</td>
+<td align="right">1,794,780.1587</td>
+<td align="right">-2.33e-10</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="odd">
 <td align="left">Lifetime</td>
 <td align="left">UC</td>
 <td align="left">Discounted cost (INR)</td>
-<td align="right">13,728,136,320.17</td>
-<td align="right">13,728,136,320.17</td>
-<td align="right">-9.54e-06</td>
+<td align="right">8,832,592,246.91</td>
+<td align="right">8,832,592,246.91</td>
+<td align="right">-3.81e-06</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="even">
 <td align="left">Lifetime</td>
 <td align="left">UC</td>
 <td align="left">Discounted QALYs</td>
-<td align="right">1,757,063.1559</td>
-<td align="right">1,757,063.1559</td>
-<td align="right">4.66e-10</td>
+<td align="right">1,760,414.0285</td>
+<td align="right">1,760,414.0285</td>
+<td align="right">-9.31e-10</td>
 <td align="center">PASS</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Verdict: exact parity achieved.</strong> Largest relative
-difference across all eight comparisons: <code>1.23e-15</code>.</p>
+difference across all eight comparisons: <code>5.29e-16</code>.</p>
 <table>
 <caption>Incremental results from the validated Base R engine (IG vs
 UC).</caption>
-<colgroup>
-<col width="12%" />
-<col width="31%" />
-<col width="25%" />
-<col width="30%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left">Horizon</th>
@@ -1811,15 +1805,15 @@ UC).</caption>
 <tbody>
 <tr class="odd">
 <td align="left">10-year</td>
-<td align="right">100,528,828.44</td>
-<td align="right">5,287.4382</td>
-<td align="right">19,012.77</td>
+<td align="right">407,922,749.42</td>
+<td align="right">5,297.6730</td>
+<td align="right">77,000.36</td>
 </tr>
 <tr class="even">
 <td align="left">Lifetime</td>
-<td align="right">-1,318,670,030.57</td>
-<td align="right">33,869.6894</td>
-<td align="right">Dominant (-38,933.63)</td>
+<td align="right">13,985,268.73</td>
+<td align="right">34,366.1302</td>
+<td align="right">406.95</td>
 </tr>
 </tbody>
 </table>
@@ -1843,38 +1837,38 @@ reference.</caption>
 <tr class="odd">
 <td align="left">10-year</td>
 <td align="left">baseR</td>
-<td align="right">19,012.77</td>
+<td align="right">77,000.36</td>
 <td align="right">reference</td>
 </tr>
 <tr class="even">
 <td align="left">10-year</td>
 <td align="left">heemod</td>
-<td align="right">18,241.29</td>
-<td align="right">-4.06%</td>
+<td align="right">76,114.15</td>
+<td align="right">-1.15%</td>
 </tr>
 <tr class="odd">
 <td align="left">10-year</td>
 <td align="left">hesim</td>
-<td align="right">18,478.96</td>
-<td align="right">-2.81%</td>
+<td align="right">75,450.95</td>
+<td align="right">-2.01%</td>
 </tr>
 <tr class="even">
 <td align="left">Lifetime</td>
 <td align="left">baseR</td>
-<td align="right">-38,933.63</td>
+<td align="right">406.95</td>
 <td align="right">reference</td>
 </tr>
 <tr class="odd">
 <td align="left">Lifetime</td>
 <td align="left">heemod</td>
-<td align="right">-38,805.07</td>
-<td align="right">+0.33%</td>
+<td align="right">-9.03</td>
+<td align="right">-102.22%</td>
 </tr>
 <tr class="even">
 <td align="left">Lifetime</td>
 <td align="left">hesim</td>
-<td align="right">-36,478.19</td>
-<td align="right">+6.31%</td>
+<td align="right">451.64</td>
+<td align="right">+10.98%</td>
 </tr>
 </tbody>
 </table>
@@ -1972,7 +1966,7 @@ designed to establish.</p>
 <tr class="odd">
 <td align="left">10-year</td>
 <td align="left">Cohort conservation, IG arm</td>
-<td align="right">1.46e-11</td>
+<td align="right">4.37e-11</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="even">
@@ -1990,13 +1984,13 @@ designed to establish.</p>
 <tr class="even">
 <td align="left">Lifetime</td>
 <td align="left">Cohort conservation, IG arm</td>
-<td align="right">1.16e-10</td>
+<td align="right">8.73e-11</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="odd">
 <td align="left">Lifetime</td>
 <td align="left">Cohort conservation, UC arm</td>
-<td align="right">8.73e-11</td>
+<td align="right">1.16e-10</td>
 <td align="center">PASS</td>
 </tr>
 <tr class="even">
@@ -2019,7 +2013,7 @@ occupancy.</p>
 <h1>7. Reproducibility</h1>
 <ul>
 <li><strong>Reference workbook:</strong>
-<code>CEA_FBLI_2026_July_31_v5.xlsm</code></li>
+<code>CEA_FBLI_2026_Aug_24_v6.xlsm</code></li>
 <li><strong>Parameter file loaded by R:</strong>
 <code>data/inputs/Model_input_parameters.xlsx</code></li>
 <li><strong>PSA seed:</strong> <code>20260731</code></li>
@@ -2127,7 +2121,7 @@ reaches age 86 in cycle 46.</p></li>
 <div id="conclusion" class="section level1">
 <h1>9. Conclusion</h1>
 <p>The Base R engine reproduces the Excel reference workbook to within a
-relative difference of <code>1.23e-15</code> across discounted costs and
+relative difference of <code>5.29e-16</code> across discounted costs and
 QALYs in both arms at both the 10-year and lifetime horizons — that is,
 to the limits of floating-point representation. Internal validity checks
 pass. Independent re-implementations in <code>heemod</code> and

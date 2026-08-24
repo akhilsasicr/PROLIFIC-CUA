@@ -269,3 +269,15 @@ cat(sprintf("QALY gain of the intervention: %d of %d\n", n_fav, nrow(out)))
 cat(sprintf("Scenarios where usual care gains more cross-over events than the\n"))
 cat(sprintf("intervention arm: %d of %d\n",
             sum(res$dEv_UC > res$dEv_IG), nrow(res)))
+
+# ── Save results — this script only printed to console before; nothing was
+# persisted to outputs/, so a rerun after a parameter change left no artifact
+# to point to. ──────────────────────────────────────────────────────────────
+out_dir <- here::here("outputs", "validation")
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+writexl::write_xlsx(
+  list(added_events = res[, c("horizon","basis","mult","dEv_IG","dEv_UC")],
+       incremental_effect = out),
+  file.path(out_dir, "crossover_scenario_analysis.xlsx")
+)
+cat("\nResults saved to", file.path(out_dir, "crossover_scenario_analysis.xlsx"), "\n")
