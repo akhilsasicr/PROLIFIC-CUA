@@ -261,9 +261,3 @@ This is a design property of both `heemod` and `hesim` — they don't distinguis
 | hesim | ~3% | ~6% |
 
 All three engines agree the intervention is cost-effective at both horizons. The lifetime result is no longer dominant/cost-saving after the base-case correction (see note above), but the conclusion holds across all three engines.
-
----
-
-## Appendix: Diagnosis Script
-
-Full diagnosis output is available at: `scratch/diagnose_gap.R`
