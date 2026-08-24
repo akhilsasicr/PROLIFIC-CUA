@@ -1,5 +1,7 @@
 # PROLIFIC Trial — Cost-Effectiveness Analysis
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22076709.svg)](https://doi.org/10.5281/zenodo.22076709)
+
 **Model:** Cohort Markov  
 **Intervention:** Framingham risk-score-guided CVD prevention (IG) vs Usual Care (UC)  
 **Perspective:** Healthcare system (HTAIn reference case)  
@@ -214,3 +216,13 @@ This preserves the treatment effect in every PSA iteration and prevents random c
 10. **Recurrent event costs applied as expected values.** Recurrent event costs (`Cost_recurrent_MI`, `Cost_recurrent_Stroke`) are weighted by the probability of surviving the recurrent event each cycle, applied as an ongoing cost in Post-MI and Post-stroke states. This assumes a constant recurrence probability across all cycles in the post-event state, independent of time since first event.
 
 11. **10-year horizon as base case.** The primary analysis uses a 10-year horizon consistent with the PROLIFIC trial follow-up period. Lifetime analysis is presented as a scenario. CVD prevention interventions with durable effects accumulate QALY gains over decades; the lifetime scenario demonstrates substantially larger incremental benefits and remains clearly cost-effective (ICER well below the willingness-to-pay threshold).
+
+---
+
+## How to cite this repository
+
+This code archive is permanently deposited on Zenodo:
+
+> PROLIFIC-CUA: R implementation and Excel-validation code for the PROLIFIC cost-effectiveness model. Zenodo. https://doi.org/10.5281/zenodo.22076709
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22076709.svg)](https://doi.org/10.5281/zenodo.22076709)
