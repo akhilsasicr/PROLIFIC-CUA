@@ -1,6 +1,6 @@
 # PROLIFIC Trial — Cost-Effectiveness Analysis
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22076709.svg)](https://doi.org/10.5281/zenodo.22076709)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22076708.svg)](https://doi.org/10.5281/zenodo.22076708)
 
 **Model:** Cohort Markov  
 **Intervention:** Framingham risk-score-guided CVD prevention (IG) vs Usual Care (UC)  
@@ -238,6 +238,6 @@ This preserves the treatment effect in every PSA iteration and prevents random c
 
 This code archive is permanently deposited on Zenodo:
 
-> PROLIFIC-CUA: R implementation and Excel-validation code for the PROLIFIC cost-effectiveness model. Zenodo. https://doi.org/10.5281/zenodo.22076709
+> PROLIFIC-CUA: R implementation and Excel-validation code for the PROLIFIC cost-effectiveness model. Zenodo. https://doi.org/10.5281/zenodo.22076708
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22076709.svg)](https://doi.org/10.5281/zenodo.22076709)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22076708.svg)](https://doi.org/10.5281/zenodo.22076708)
