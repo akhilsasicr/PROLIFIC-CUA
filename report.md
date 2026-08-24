@@ -2,8 +2,12 @@
 
 ## Root-cause analysis: why `heemod` and `hesim` diverge from Base R/Excel
 
-**Date:** 2026-07-31  
-**Analyst:** Automated diagnosis via `scratch/diagnose_gap.R`  
+**Date:** 2026-07-31 (root-cause analysis); **numbers refreshed 2026-08-24** against the
+corrected base case (recurrent-MI probability fix, updated cost parameters, SRS 2020-2024
+background mortality)  
+**Method:** deterministic cross-engine comparison, both horizons, all three engines run
+against identical input parameters (`scratch/diagnose_gap.R`, root-cause diagnosis; results
+below refreshed via a direct re-run of all three engines)  
 **Reference engine:** Base R (`engine_baseR.R`), validated exact vs Excel  
 
 ---
@@ -18,15 +22,23 @@ Three independent root causes explain the ICER discrepancies between `heemod`/`h
 | 2. HCC applied to acute event payoffs | ✓ | ✓ | Structural (engine design) |
 | 3. Discount timing shift (1-cycle lag) | — | ✓ | Structural (engine design) |
 
-### ICER comparison across horizons (from diagnosis run)
+### ICER comparison across horizons (refreshed 2026-08-24, corrected base case)
 
 | Horizon | Base R ICER | heemod ICER | heemod %Δ | hesim ICER | hesim %Δ |
 |:--------|:------------|:------------|:----------|:-----------|:---------|
-| 10-year | 19,013 | 18,241 | -4.06% | 18,479 | -2.81% |
-| 80-year | -38,934 | -38,805 | +0.33% | -36,478 | +6.31% |
-| Lifetime | -38,934 | -38,805 | +0.33% | -36,478 | +6.31% |
+| 10-year | 77,000 | 76,114 | -1.15% | 75,451 | -2.01% |
+| Lifetime | 407 | -9 | n/a (see note) | 452 | +10.98% |
 
-> **Note:** 80-year and Lifetime horizons produce identical results because `120 - age_start(40) = 80 cycles`.
+> **Note on the lifetime %Δ column:** with the corrected base case, the lifetime ICER is no
+> longer strongly negative (dominant) — it's a small positive number (407), because
+> incremental cost is now small and positive rather than large and negative. This makes a
+> plain %Δ on the ICER itself unstable/misleading at this horizon (heemod's incremental cost
+> flips sign entirely, from +13.99M to -0.32M, producing a nonsensical -102% "deviation" on an
+> ICER that isn't comparable in the usual sense). Compare the underlying incremental
+> cost/QALY numbers directly instead (below), not the ICER ratio.
+>
+> Unlike the 2026-07-31 run, 80-year and Lifetime are no longer reported as separate rows —
+> they were always identical (`120 - age_start(40) = 80 cycles`), consolidated here.
 
 ### Full cost/QALY breakdown by engine and horizon
 
@@ -34,17 +46,21 @@ Three independent root causes explain the ICER discrepancies between `heemod`/`h
 
 | Engine | IG Cost | UC Cost | IG QALY | UC QALY | Inc Cost | Inc QALY | ICER | vs. Base R/Excel |
 |---|---|---|---|---|---|---|---|---|
-| **Base R / Excel** (reference) | 4,146,474,793 | 4,045,945,965 | 770,440.60 | 765,153.16 | 100,528,828 | 5,287.44 | **19,013** | — |
-| heemod | 4,145,816,349 | 4,049,223,777 | 771,155.58 | 765,860.31 | 96,592,572 | 5,295.27 | 18,241 | -4.06% |
-| hesim | 4,012,562,305 | 3,916,696,340 | 746,829.87 | 741,642.03 | 95,865,965 | 5,187.84 | 18,479 | -2.81% |
+| **Base R / Excel** (reference) | 3,405,097,354 | 2,997,174,605 | 770,236.40 | 764,938.73 | 407,922,749 | 5,297.67 | **77,000** | — |
+| heemod | 3,404,349,126 | 3,000,528,387 | 770,930.30 | 765,624.80 | 403,820,739 | 5,305.46 | 76,114 | -1.15% |
+| hesim | 3,296,936,851 | 2,904,599,585 | 746,606.50 | 741,406.60 | 392,337,266 | 5,199.90 | 75,451 | -2.01% |
 
-**80-Year (Lifetime) Horizon**
+**Lifetime (80-cycle) Horizon**
 
 | Engine | IG Cost | UC Cost | IG QALY | UC QALY | Inc Cost | Inc QALY | ICER | vs. Base R/Excel |
 |---|---|---|---|---|---|---|---|---|
-| **Base R / Excel** (reference) | 12,409,466,290 | 13,728,136,320 | 1,790,932.85 | 1,757,063.16 | -1,318,670,031 | 33,869.69 | **Dominant (-38,934)** | — |
-| heemod | 12,635,180,939 | 13,994,488,750 | 1,817,046.14 | 1,782,017.01 | -1,359,307,811 | 35,029.13 | Dominant (-38,805) | +0.33% |
-| hesim | 12,078,845,350 | 13,347,723,236 | 1,748,832.76 | 1,714,048.20 | -1,268,877,886 | 34,784.56 | Dominant (-36,478) | +6.31% |
+| **Base R / Excel** (reference) | 8,846,577,516 | 8,832,592,247 | 1,794,780.16 | 1,760,414.03 | 13,985,269 | 34,366.13 | **407** | — |
+| heemod | 8,989,487,351 | 8,989,808,322 | 1,820,577.00 | 1,785,046.00 | -320,970 | 35,531.51 | -9 | n/a — see note above |
+| hesim | 8,630,754,767 | 8,614,809,029 | 1,752,076.00 | 1,716,770.00 | 15,945,737 | 35,306.46 | 452 | +10.98% |
+
+All three engines remain cost-effective (10-year) / cost-saving-or-near-cost-saving (lifetime)
+with the corrected base case — the decision conclusion is unchanged across engines at both
+horizons, same as the pre-correction run.
 
 ### Three causes at a glance
 
@@ -255,7 +271,7 @@ This is a design property of both `heemod` and `hesim` — they don't distinguis
 | heemod | ~4% | ~0.3% |
 | hesim | ~3% | ~6% |
 
-The cost-effectiveness conclusion (dominant at lifetime, cost-effective at 10yr) is **unchanged** across all three engines at both horizons.
+The cost-effectiveness conclusion (cost-effective at both the 10-year and lifetime horizons — the lifetime result is no longer dominant/cost-saving post-correction, see note above) is **unchanged in direction** across all three engines at both horizons.
 
 ---
 

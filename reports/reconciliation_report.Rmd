@@ -338,9 +338,12 @@ computing them in post-processing, which would defeat the purpose of using the p
 independent checks. These deviations are therefore **documented and accepted** rather than
 eliminated.
 
-**The cost-effectiveness conclusion — cost-effective at the 10-year horizon, dominant over a
-lifetime — is unchanged across all three engines at both horizons.** That agreement, rather
-than exact numerical identity, is what the cross-engine comparison is designed to establish.
+**The cost-effectiveness conclusion — cost-effective at both the 10-year and lifetime horizons —
+is unchanged in direction across all three engines at both horizons.** (The lifetime result is
+cost-effective but no longer dominant/cost-saving under the current base case — incremental cost
+is small and positive, not negative — a change from an earlier base case, unrelated to
+cross-engine agreement.) That agreement, rather than exact numerical identity, is what the
+cross-engine comparison is designed to establish.
 
 ---
 

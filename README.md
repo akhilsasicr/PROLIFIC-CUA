@@ -205,7 +205,7 @@ This preserves the treatment effect in every PSA iteration and prevents random c
 
 6. **EQ-5D utility source.** Utilities derived from PROLIFIC trial participants at 2-year follow-up. The Jyani (2023) Indian EQ-5D-5L value set was not applied; trial values were used as collected. If an India-specific tariff becomes available, utilities should be recalculated.
 
-7. **Background mortality not sex-disaggregated.** SRS 2019–23 all-population (pooled sex) qx values used. Sex-specific life tables would improve precision, particularly for a mixed-sex prevention cohort.
+7. **Background mortality not sex-disaggregated.** SRS 2020–24 all-population (pooled sex) qx values used. Sex-specific life tables would improve precision, particularly for a mixed-sex prevention cohort.
 
 8. **Age-band mortality assigned to integer ages.** Band-level qx values applied uniformly to all integer ages within each SRS band. Linear interpolation between band midpoints would improve precision at band boundaries.
 
@@ -213,4 +213,4 @@ This preserves the treatment effect in every PSA iteration and prevents random c
 
 10. **Recurrent event costs applied as expected values.** Recurrent event costs (`Cost_recurrent_MI`, `Cost_recurrent_Stroke`) are weighted by the probability of surviving the recurrent event each cycle, applied as an ongoing cost in Post-MI and Post-stroke states. This assumes a constant recurrence probability across all cycles in the post-event state, independent of time since first event.
 
-11. **10-year horizon as base case.** The primary analysis uses a 10-year horizon consistent with the PROLIFIC trial follow-up period. Lifetime analysis is presented as a scenario. CVD prevention interventions with durable effects accumulate QALY gains over decades; the lifetime scenario demonstrates substantially larger incremental benefits and dominant cost-effectiveness.
+11. **10-year horizon as base case.** The primary analysis uses a 10-year horizon consistent with the PROLIFIC trial follow-up period. Lifetime analysis is presented as a scenario. CVD prevention interventions with durable effects accumulate QALY gains over decades; the lifetime scenario demonstrates substantially larger incremental benefits and remains clearly cost-effective (ICER well below the willingness-to-pay threshold).
