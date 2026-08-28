@@ -26,8 +26,10 @@ Manuscript/
 WORKLOG.md
 reports/model_building_guide.Rmd
 
-# Superseded Excel workbook snapshots and unrelated presentation files —
-# only the current oracle workbook (CEA_FBLI_2026_Aug_24_v6.xlsm) is tracked
+# Excel workbook snapshots — no longer tracked in the public repo (2026-08-28).
+# The current oracle (CEA_FBLI_2026_Aug_24_v6.xlsm) stays local-only going
+# forward; superseded snapshots below were already excluded.
+CEA_FBLI_2026_Aug_24_v6.xlsm
 CEA_FBLI_2026_July_31_v5.xlsm
 CEA_FBLI_2026_June_1_v4.xlsm
 Model image.pptx
@@ -37,3 +39,4 @@ Model image.tif
 # R-vs-Excel validation itself
 data/ParameterSheet_ProlificModel_20251212.xlsx
 data/ParameterSheet_ProlificModel_20251212_updated.xlsx
+.positai

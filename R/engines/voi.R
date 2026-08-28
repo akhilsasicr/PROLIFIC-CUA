@@ -23,9 +23,10 @@ compute_evpi <- function(psa_res, wtp_range = seq(0, 1000000, by = 10000)) {
     cost = cost,
     effectiveness = effect,
     parameters = if (!is.null(psa_res$psa_params)) psa_res$psa_params else data.frame(dummy = rep(1, nrow(cost))),
-    strategies = c("IG", "UC")
+    strategies = c("IG", "UC"),
+    currency = "INR"
   )
-  
+
   evpi_res <- calc_evpi(psa = psa_obj, wtp = wtp_range)
   
   list(
@@ -69,9 +70,10 @@ compute_evppi <- function(psa_res, wtp,
     cost = cost,
     effectiveness = effect,
     parameters = psa_res$psa_params,
-    strategies = c("IG", "UC")
+    strategies = c("IG", "UC"),
+    currency = "INR"
   )
-  
+
   # Compute EVPPI for each parameter group
   evppi_results <- list()
   for (group_name in names(param_groups)) {
@@ -122,7 +124,7 @@ plot_evpi <- function(evpi_res) {
     scale_y_continuous(labels = scales::comma) +
     labs(
       title = "Expected Value of Perfect Information (EVPI)",
-      subtitle = "Population-level value of eliminating all parameter uncertainty",
+      subtitle = "Population-level value of eliminating all parameter uncertainty (cohort of 1,00,000)",
       x = "Willingness-to-Pay Threshold (INR/QALY)",
       y = "EVPI (INR, cohort of 1,00,000)"
     ) +
@@ -170,17 +172,29 @@ plot_evppi <- function(evppi_res) {
   }
   
   df$group <- factor(df$group, levels = df$group[order(df$evppi)])
-  
+
+  # BUG FIX (2026-08-24): when every group's EVPPI is exactly 0 (which is
+  # mathematically forced whenever population EVPI is already 0 at this WTP -
+  # EVPPI can never exceed EVPI), `geom_col()` on all-zero bars combined with
+  # ggplot's default axis-expansion produces a degenerate near-zero x-axis
+  # range (e.g. -0.05 to 0.05) with no visible bars at all - reads as a
+  # broken/empty plot rather than a real, meaningful "zero decision
+  # uncertainty" result. Detected explicitly and given its own clear
+  # annotation and a sensible fixed axis range instead.
+  all_zero <- all(abs(df$evppi) < 1e-6)
+
   p <- ggplot(df, aes(x = group, y = evppi, fill = group)) +
     geom_col(width = 0.6, show.legend = FALSE) +
     scale_fill_manual(values = c("#3b82f6", "#059669", "#f97316", "#8b5cf6", "#ef4444")) +
-    scale_y_continuous(labels = scales::comma) +
+    scale_y_continuous(labels = scales::comma,
+                        limits = if (all_zero) c(0, 1) else NULL) +
     coord_flip() +
     labs(
       title = "Expected Value of Partial Perfect Information (EVPPI)",
-      subtitle = paste0("At WTP = ", format(evppi_res$wtp, big.mark = ","), " INR/QALY"),
+      subtitle = paste0("At WTP = ", format(evppi_res$wtp, big.mark = ","),
+                        " INR/QALY (cohort of 1,00,000)"),
       x = NULL,
-      y = "EVPPI (INR)"
+      y = "EVPPI (INR, cohort of 1,00,000)"
     ) +
     theme_minimal(base_size = 12) +
     theme(
@@ -189,6 +203,12 @@ plot_evppi <- function(evppi_res) {
       panel.grid.major.y = element_blank(),
       panel.grid.minor = element_blank()
     )
-  
+
+  if (all_zero) {
+    p <- p + annotate("text", x = mean(seq_along(levels(df$group))), y = 0.5,
+                       label = "All group EVPPI = INR 0\n(population EVPI is already 0 at this WTP -\nno decision uncertainty remains to resolve)",
+                       hjust = 0.5, size = 3.8, color = "#475569", fontface = "italic")
+  }
+
   p
 }
