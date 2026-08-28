@@ -145,7 +145,7 @@ raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved 
 
    It prints an ICER summary to the console, saves all figures to `outputs/figures/`, and saves the raw results to `outputs/res_prolific.rds`.
 
-4. **Validation scripts** (run separately, after `run_precompute.R`):
+4. **Validation scripts** — each one is fully self-contained (sources `setup_project.R`, `R/config.R`, and whichever engine files it needs on its own). **There is no run order between them, and none of them depend on `run_precompute.R` having been run.** Run `run_precompute.R` and any subset of these four, in any order:
    - `R/validation/validate_engines.R` — cross-engine comparison (Excel vs. Base R vs. heemod vs. hesim) and the cohort-conservation internal-consistency check.
    - `R/validation/crossover_scenario_analysis.R` — tests the effect of permitting cross-over between MI and stroke states.
    - `R/validation/disutility_convention_sensitivity.R` — quantifies the impact of the survivor-probability vs total-probability disutility weighting convention (see Technical notes below).
