@@ -7,6 +7,21 @@ library(readxl)
 library(here)
 
 GLOBAL_CONFIG <- list(
+  # active_engine selects which model implementation 1_run_precompute.R runs, via the
+  # switch() in that script. Valid values (case-sensitive):
+  #   "baseR"  — matrix-algebra reference engine (default). Reproduces the Excel oracle
+  #              to floating-point parity. Fastest; PSA (n_psa draws) completes in seconds.
+  #   "heemod" — heemod package Markov cohort engine. PSA is substantially slower than
+  #              baseR (order of minutes for n_psa = 5000).
+  #   "hesim"  — hesim package C++ simulation engine. PSA is also substantially slower
+  #              than baseR (~5 minutes for n_psa = 5000).
+  # 1_run_precompute.R always runs PSA (psa = TRUE) regardless of which engine is active.
+  # Deterministic and PSA outputs from all three engines share the same res$psa/
+  # res$psa_params structure, so the CE-plane/CEAC plotting (R/plotting/plot_baseR.R) and
+  # VOI/EVPI/EVPPI functions (R/engines/voi.R) work unchanged no matter which engine
+  # produced res — despite their "baseR" naming, which reflects original authorship, not
+  # an engine-specific restriction. Switching engines is how this project's cross-engine
+  # validation (Supplementary Appendix S1, Table S5) was produced.
   active_engine = "baseR",
   horizon       = "10yr",
   hcc_method    = "life-table",

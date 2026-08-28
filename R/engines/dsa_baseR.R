@@ -5,6 +5,28 @@
 # Runs the base R engine with ±20% perturbation on each parameter.
 # ==============================================================================
 
+# Internal short name -> Excel display name, for tornado plot labels.
+# Verbatim from the alias block in R/config.R's load_base_parameters() (the
+# short names on the right there are what `params`/`BP` actually stores;
+# the Excel names on the left are what's shown here, matching Excel's own
+# "OWSA" sheet row labels so the two tornado diagrams read the same way).
+dsa_excel_labels <- c(
+  CFR_MI = "Mortality_MI", CFR_Stroke = "Mortality_Stroke",
+  p_MI_IG = "annual_probability_MI_IG", p_MI_UC = "annual_probability_MI_UC",
+  p_Stroke_IG = "annual_probability_Stroke_IG", p_Stroke_UC = "annual_probability_Stroke_UC",
+  p_rMI = "annual_probability_recurrent_MI", p_rStroke = "annual_probability_recurrent_Stroke",
+  p_ex_MI = "annual_excess_mortality_post_MI", p_ex_Stroke = "Annual_excess_mortality_post_Stroke",
+  c_int_IG = "Cost_IG", c_int_UC = "Cost_UC",
+  c_annTx_NM_IG = "Cost_annualTx_No_MACE_IG", c_annTx_NM_UC = "Cost_annualTx_No_MACE_UC",
+  c_annTx_pMI = "Cost_annualTx_post_MI", c_annTx_pSt = "Cost_annualTx_post_stroke",
+  c_index_MI = "Cost_index_MI", c_index_Stroke = "Cost_index_Stroke",
+  c_recur_MI = "Cost_recurrent_MI", c_recur_Stroke = "Cost_recurrent_Stroke",
+  u_NM_IG = "Utility_IG", u_NM_UC = "Utility_UC",
+  u_pMI_IG = "Utility_post_MI_IG", u_pMI_UC = "Utility_post_MI_UC",
+  u_pSt_IG = "Utility_post_Stroke_IG", u_pSt_UC = "Utility_post_Stroke_UC",
+  du_MI = "Disutility_MI", du_Stroke = "Disutility_Stroke"
+)
+
 run_dsa <- function(params, opts, hcc_method,
                     pct_change = 0.20,
                     wtp = opts$wtp) {
@@ -23,7 +45,7 @@ run_dsa <- function(params, opts, hcc_method,
 
   dsa_params <- lapply(
     setdiff(names(params)[sapply(params, is.numeric)], exclude_params),
-    function(nm) list(name = nm, label = nm)
+    function(nm) list(name = nm, label = if (nm %in% names(dsa_excel_labels)) dsa_excel_labels[[nm]] else nm)
   )
   
   # Run base case first
@@ -186,32 +208,38 @@ plot_tornado <- function(dsa_res, metric = "icer", top_n = 12) {
   df <- df[order(df$range), ]
   df <- tail(df, top_n)
   df$label <- factor(df$label, levels = df$label)
-  
-  # Determine which end is low vs high
-  df$bar_min <- pmin(df$low_val, df$high_val)
-  df$bar_max <- pmax(df$low_val, df$high_val)
-  
-  # Create left/right bars around base case
-  df$left_min  <- pmin(df$bar_min, base_val)
-  df$left_max  <- base_val
-  df$right_min <- base_val
-  df$right_max <- pmax(df$bar_max, base_val)
-  
-  p <- ggplot(df) +
-    # Low bar (orange)
-    geom_rect(aes(ymin = as.numeric(label) - 0.35, 
+
+  # BUG FIX (2026-08-24): colour by SCENARIO (Lower/Upper), matching Excel's
+  # "OWSA" tornado convention, not by which side of the base case the bar
+  # happens to land on. Previously the bar extending left of base_val was
+  # always orange and the one extending right always blue, regardless of
+  # whether that was the low-parameter-value or high-parameter-value
+  # scenario — so for parameters where increasing the value *decreases* the
+  # ICER (e.g. UC-side costs/probabilities), the colours read backwards
+  # relative to Excel's own chart. Reshaped into long format (one row per
+  # scenario per parameter) so ggplot can map fill to an explicit factor and
+  # produce a real legend, which the previous version also didn't have.
+  df_long <- rbind(
+    data.frame(label = df$label, scenario = "Lower Scenario",
+               val = df$low_val, stringsAsFactors = FALSE),
+    data.frame(label = df$label, scenario = "Upper Scenario",
+               val = df$high_val, stringsAsFactors = FALSE)
+  )
+  df_long$scenario <- factor(df_long$scenario, levels = c("Lower Scenario", "Upper Scenario"))
+  df_long$bar_min <- pmin(df_long$val, base_val)
+  df_long$bar_max <- pmax(df_long$val, base_val)
+
+  p <- ggplot(df_long) +
+    geom_rect(aes(ymin = as.numeric(label) - 0.35,
                   ymax = as.numeric(label) + 0.35,
-                  xmin = left_min, xmax = left_max),
-              fill = "#f97316", alpha = 0.85) +
-    # High bar (blue)
-    geom_rect(aes(ymin = as.numeric(label) - 0.35, 
-                  ymax = as.numeric(label) + 0.35,
-                  xmin = right_min, xmax = right_max),
-              fill = "#3b82f6", alpha = 0.85) +
+                  xmin = bar_min, xmax = bar_max, fill = scenario),
+              alpha = 0.85) +
+    scale_fill_manual(values = c("Lower Scenario" = "#3b82f6", "Upper Scenario" = "#f97316"),
+                       name = NULL) +
     # Base case line
     geom_vline(xintercept = base_val, linetype = "dashed", color = "#1e293b", linewidth = 0.7) +
     # Labels
-    scale_y_continuous(breaks = seq_along(df$label), labels = df$label) +
+    scale_y_continuous(breaks = seq_along(levels(df$label)), labels = levels(df$label)) +
     scale_x_continuous(labels = scales::comma) +
     labs(
       title = title_text,
@@ -223,6 +251,7 @@ plot_tornado <- function(dsa_res, metric = "icer", top_n = 12) {
     theme(
       plot.title = element_text(face = "bold", size = 14),
       plot.subtitle = element_text(color = "#64748b"),
+      legend.position = "bottom",
       panel.grid.major.y = element_blank(),
       panel.grid.minor = element_blank(),
       axis.text.y = element_text(size = 10)
