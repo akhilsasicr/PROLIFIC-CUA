@@ -1,6 +1,10 @@
 # ==============================================================================
-# PROLIFIC CUA — psa_convergence_check.R
+# PROLIFIC CUA — 2d_psa_convergence_check.R
 # ==============================================================================
+# RUN ORDER: independent script. No prerequisite — can be run any time, in any
+# order relative to the other R/validation/2*.R scripts. Does NOT require
+# 1_run_precompute.R to have been run first (sources everything it needs itself).
+#
 # PURPOSE
 #   The PSA (engine_baseR.R) runs a fixed n_psa = 5000 iterations with a fixed
 #   seed (added 2026-07-31 for reproducibility), but nothing in this project has
@@ -22,7 +26,7 @@
 #   Excel summary table per horizon.
 #
 # This is a diagnostic/validation script. It does NOT modify the production
-# engine (engine_baseR.R) and is not sourced by run_precompute.R.
+# engine (engine_baseR.R) and is not sourced by 1_run_precompute.R.
 # ==============================================================================
 
 suppressMessages({

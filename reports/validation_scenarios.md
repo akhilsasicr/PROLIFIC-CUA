@@ -5,7 +5,7 @@ base case (2026-08-24: corrected recurrent-MI probability, updated cost paramete
 recurrent-event costs, SRS 2020-2024 background mortality). Each script also saves its full
 results to `outputs/validation/` or `outputs/psa_convergence/` when run.
 
-## Cross-event transition omission (`crossover_scenario_analysis.R`)
+## Cross-event transition omission (`2b_crossover_scenario_analysis.R`)
 
 The model doesn't allow a patient to move between Post-MI and Post-Stroke — someone who's had
 an MI can't later have a stroke in the model, and vice versa. This is a simplification, not a
@@ -26,7 +26,7 @@ throughout (655 up to 1,833, still far under the willingness-to-pay threshold of
 So the omission is a conservative simplification — leaving it out understates the intervention's
 benefit rather than overstating it.
 
-## Disutility convention (`disutility_convention_sensitivity.R`)
+## Disutility convention (`2c_disutility_convention_sensitivity.R`)
 
 The model reduces QALYs for an MI or stroke using the probability that the patient survives the
 event, not the total probability of the event happening. The alternative would be to apply the
@@ -38,7 +38,7 @@ years the ICER would move by -0.72% (77,327 to 76,770); at the lifetime horizon 
 to 653). Neither changes which side of the cost-effectiveness threshold the result falls on -
 the choice of convention doesn't affect the study's conclusion, it's a small effect either way.
 
-## PSA convergence (`psa_convergence_check.R`)
+## PSA convergence (`2d_psa_convergence_check.R`)
 
 The PSA runs 5,000 iterations. This checks whether that's actually enough, using two tests per
 arm: whether the running average has settled down over the last 10% of iterations, and whether

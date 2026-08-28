@@ -5,13 +5,22 @@
 # Runs the base R engine with ±20% perturbation on each parameter.
 # ==============================================================================
 
-run_dsa <- function(params, opts, hcc_method, 
-                    pct_change = 0.20, 
+run_dsa <- function(params, opts, hcc_method,
+                    pct_change = 0.20,
                     wtp = opts$wtp) {
-  
+
   # Build DSA parameter list dynamically from BP — no hardcoding
-  exclude_params <- c("age_start", "get_mort_bg", "discount_outcome", "discount_cost")
-  
+  # Discount rates (dr_costs, dr_qalys) are NOT in `params` — they live in
+  # `opts`, so they were never actually reachable by this loop even though
+  # "discount_outcome"/"discount_cost" appeared in the old exclude list
+  # below (dead code — those names don't exist in `params` either way).
+  # BUG FIX (2026-08-24): Excel's "OWSA" sheet DOES vary both discount rates
+  # (flat ±20%, matching every other cost/probability parameter) and
+  # includes them in its own tornado ranking — R's DSA was silently missing
+  # them entirely. Handled as two special-case rows below, varying
+  # `opts$dr_costs`/`opts$dr_qalys` directly instead of `params`.
+  exclude_params <- c("age_start", "get_mort_bg")
+
   dsa_params <- lapply(
     setdiff(names(params)[sapply(params, is.numeric)], exclude_params),
     function(nm) list(name = nm, label = nm)
@@ -99,6 +108,42 @@ run_dsa <- function(params, opts, hcc_method,
     ))
   }
   
+  # ── Discount rates (opts$dr_costs / opts$dr_qalys) — vary directly on opts, ──
+  # not via `params`, since they live outside the parameter list. Flat ±20%,
+  # matching Excel's "OWSA" sheet convention for discount_cost/discount_outcome.
+  discount_specs <- list(
+    list(field = "dr_costs", label = "discount_cost"),
+    list(field = "dr_qalys", label = "discount_outcome")
+  )
+  for (ds in discount_specs) {
+    base_val <- opts[[ds$field]]
+    low_val  <- base_val * (1 - pct_change)
+    high_val <- base_val * (1 + pct_change)
+
+    opts_low <- opts; opts_low[[ds$field]] <- low_val
+    res_low  <- run_model_baseR(params, opts_low, hcc_method, psa = FALSE)
+
+    opts_high <- opts; opts_high[[ds$field]] <- high_val
+    res_high  <- run_model_baseR(params, opts_high, hcc_method, psa = FALSE)
+
+    results <- rbind(results, data.frame(
+      parameter  = ds$field,
+      label      = ds$label,
+      base_value = base_val,
+      low_value  = low_val,
+      high_value = high_val,
+      icer_low   = res_low$base$incr$IG_vs_UC$icer,
+      icer_high  = res_high$base$incr$IG_vs_UC$icer,
+      nmb_low    = res_low$base$incr$IG_vs_UC$nmb,
+      nmb_high   = res_high$base$incr$IG_vs_UC$nmb,
+      ic_low     = res_low$base$incr$IG_vs_UC$inc_cost,
+      ic_high    = res_high$base$incr$IG_vs_UC$inc_cost,
+      ie_low     = res_low$base$incr$IG_vs_UC$inc_qaly,
+      ie_high    = res_high$base$incr$IG_vs_UC$inc_qaly,
+      stringsAsFactors = FALSE
+    ))
+  }
+
   # Sort by ICER range (largest swing at top)
   results$icer_range <- abs(results$icer_high - results$icer_low)
   results$nmb_range  <- abs(results$nmb_high - results$nmb_low)

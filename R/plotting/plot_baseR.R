@@ -7,10 +7,10 @@
 # same functions voi.R already uses for EVPI/EVPPI, so this reuses that bridge
 # rather than introducing a second way of representing PSA output.
 #
-# Previously, run_precompute.R produced OWSA tornado diagrams (fig2) and
+# Previously, 1_run_precompute.R produced OWSA tornado diagrams (fig2) and
 # EVPI/EVPPI (fig5/fig6), but no CE-plane or CEAC plot existed anywhere in the
 # pipeline for the baseR engine (only heemod had one, in plot_heemod.R, not
-# sourced by run_precompute.R). This fills that gap.
+# sourced by 1_run_precompute.R). This fills that gap.
 # ==============================================================================
 
 suppressMessages(library(dampack))

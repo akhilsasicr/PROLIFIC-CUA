@@ -1,6 +1,10 @@
 # ==============================================================================
-# PROLIFIC CUA — validate_engines.R
+# PROLIFIC CUA — 2a_validate_engines.R
 # ==============================================================================
+# RUN ORDER: independent script. No prerequisite — can be run any time, in any
+# order relative to the other R/validation/2*.R scripts. Does NOT require
+# 1_run_precompute.R to have been run first (sources everything it needs itself).
+#
 # Cross-validation: runs all 3 engines and compares traces, costs, QALYs, ICERs.
 # Expects meaningful differences now that engines are real implementations.
 # ==============================================================================

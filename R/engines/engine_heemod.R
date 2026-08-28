@@ -8,21 +8,61 @@
 
 library(heemod)
 
-# ── PSA helpers (same as engine_baseR for distribution parameter computation) ─
-mom_beta_heemod <- function(mean, cv = 0.25) {
-  sd <- mean * cv
-  if (mean <= 0 || mean >= 1 || sd <= 0) return(list(alpha = 100 * mean, beta = 100 * (1 - mean)))
-  var <- sd^2
+# ── PSA helpers — SE-based, matching engine_baseR.R's actual convention ──────
+# BUG FIX (2026-08-24): this used to be a flat cv=0.25 (25% of the mean) for
+# ALL Beta-distributed parameters, including utilities with means near 1
+# (e.g. u_NM_IG ~ 0.90). For a mean that close to 1, a 25%-of-mean SD is
+# far too wide for a Beta distribution to represent with a sensible shape:
+# it produces alpha,beta < 1 ("bathtub"/U-shaped, mass piled up near 0 AND
+# 1), not a normal-ish distribution centred near the mean. Running the PSA
+# with this actually in effect (previously blocked by the define_psa()
+# scoping bug above, so never before exposed) produced wildly wrong PSA
+# means (mean QALY collapsing far below the deterministic value, sometimes
+# flipping which arm looks better). The project's own documented PSA
+# convention (README "Uncertainty analysis"; engine_baseR.R, which is
+# validated exact vs Excel) is SE-based: ±20% of the mean, divided by
+# 3.92 (95% CI half-width under approximate normality) for probabilities
+# and costs, and "20% of the distance remaining to 1" for utilities
+# specifically (so the upper bound can never exceed 1 even for utilities
+# already close to 1). Reproduced verbatim here so heemod's PSA uses the
+# same convention as the validated baseR engine, instead of its own
+# unrelated ad-hoc cv=0.25.
+se_prob_heemod <- function(mean, pct = 0.20) {
+  upper <- min(1, mean * (1 + pct))
+  lower <- max(0, mean * (1 - pct))
+  (upper - lower) / 3.92
+}
+
+se_util_heemod <- function(mean, pct = 0.20) {
+  upper <- min(0.9999, mean + (1 - mean) * pct)
+  lower <- mean - (1 - mean) * pct
+  (upper - lower) / 3.92
+}
+
+se_cost_heemod <- function(mean, pct = 0.20) {
+  upper <- mean * (1 + pct)
+  lower <- max(0, mean * (1 - pct))
+  (upper - lower) / 3.92
+}
+
+se_disutil_heemod <- function(mean, pct = 0.20) {
+  upper <- abs(mean) * (1 + pct)
+  lower <- abs(mean) * (1 - pct)
+  (upper - lower) / 3.92
+}
+
+mom_beta_heemod <- function(mean, se) {
+  if (mean <= 0 || mean >= 1 || se <= 0) return(list(alpha = 100 * mean, beta = 100 * (1 - mean)))
+  var <- se^2
   if (var >= mean * (1 - mean)) var <- mean * (1 - mean) * 0.95
   alpha <- mean * (mean * (1 - mean) / var - 1)
   beta  <- (1 - mean) * (mean * (1 - mean) / var - 1)
   list(alpha = max(alpha, 0.1), beta = max(beta, 0.1))
 }
 
-mom_gamma_heemod <- function(mean, cv = 0.25) {
-  sd <- mean * cv
-  if (mean <= 0 || sd <= 0) return(list(mean = max(mean, 1), sd = max(mean, 1) * cv))
-  list(mean = mean, sd = sd)
+mom_gamma_heemod <- function(mean, se) {
+  if (mean <= 0 || se <= 0) return(list(mean = max(mean, 1), sd = max(mean, 1) * 0.1))
+  list(mean = mean, sd = se)
 }
 
 # ==============================================================================
@@ -269,39 +309,39 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
     if (!is.null(opts$psa_seed)) set.seed(opts$psa_seed)
 
     # Compute distribution parameters for define_psa()
-    # Probabilities → Beta(shape1, shape2)
-    d_pMI_IG  <- mom_beta_heemod(params$p_MI_IG)
-    d_pMI_UC  <- mom_beta_heemod(params$p_MI_UC)
-    d_pSt_IG  <- mom_beta_heemod(params$p_Stroke_IG)
-    d_pSt_UC  <- mom_beta_heemod(params$p_Stroke_UC)
-    d_CFR_MI  <- mom_beta_heemod(params$CFR_MI)
-    d_CFR_St  <- mom_beta_heemod(params$CFR_Stroke)
-    d_prMI    <- mom_beta_heemod(params$p_rMI)
-    d_prSt    <- mom_beta_heemod(params$p_rStroke)
-    d_pexMI   <- mom_beta_heemod(params$p_ex_MI)
-    d_pexSt   <- mom_beta_heemod(params$p_ex_Stroke)
+    # Probabilities → Beta(shape1, shape2), SE = se_prob_heemod (±20% of mean / 3.92)
+    d_pMI_IG  <- mom_beta_heemod(params$p_MI_IG,     se_prob_heemod(params$p_MI_IG))
+    d_pMI_UC  <- mom_beta_heemod(params$p_MI_UC,     se_prob_heemod(params$p_MI_UC))
+    d_pSt_IG  <- mom_beta_heemod(params$p_Stroke_IG, se_prob_heemod(params$p_Stroke_IG))
+    d_pSt_UC  <- mom_beta_heemod(params$p_Stroke_UC, se_prob_heemod(params$p_Stroke_UC))
+    d_CFR_MI  <- mom_beta_heemod(params$CFR_MI,      se_prob_heemod(params$CFR_MI))
+    d_CFR_St  <- mom_beta_heemod(params$CFR_Stroke,  se_prob_heemod(params$CFR_Stroke))
+    d_prMI    <- mom_beta_heemod(params$p_rMI,       se_prob_heemod(params$p_rMI))
+    d_prSt    <- mom_beta_heemod(params$p_rStroke,   se_prob_heemod(params$p_rStroke))
+    d_pexMI   <- mom_beta_heemod(params$p_ex_MI,     se_prob_heemod(params$p_ex_MI))
+    d_pexSt   <- mom_beta_heemod(params$p_ex_Stroke, se_prob_heemod(params$p_ex_Stroke))
 
-    # Utilities → Beta(shape1, shape2)
-    d_uNM_IG  <- mom_beta_heemod(params$u_NM_IG)
-    d_uNM_UC  <- mom_beta_heemod(params$u_NM_UC)
-    d_upMI_IG <- mom_beta_heemod(params$u_pMI_IG)
-    d_upMI_UC <- mom_beta_heemod(params$u_pMI_UC)
-    d_upSt_IG <- mom_beta_heemod(params$u_pSt_IG)
-    d_upSt_UC <- mom_beta_heemod(params$u_pSt_UC)
-    d_duMI    <- mom_beta_heemod(abs(params$du_MI))
-    d_duSt    <- mom_beta_heemod(abs(params$du_Stroke))
+    # Utilities → Beta(shape1, shape2), SE = se_util_heemod (20% of distance remaining to 1, / 3.92)
+    d_uNM_IG  <- mom_beta_heemod(params$u_NM_IG,  se_util_heemod(params$u_NM_IG))
+    d_uNM_UC  <- mom_beta_heemod(params$u_NM_UC,  se_util_heemod(params$u_NM_UC))
+    d_upMI_IG <- mom_beta_heemod(params$u_pMI_IG, se_util_heemod(params$u_pMI_IG))
+    d_upMI_UC <- mom_beta_heemod(params$u_pMI_UC, se_util_heemod(params$u_pMI_UC))
+    d_upSt_IG <- mom_beta_heemod(params$u_pSt_IG, se_util_heemod(params$u_pSt_IG))
+    d_upSt_UC <- mom_beta_heemod(params$u_pSt_UC, se_util_heemod(params$u_pSt_UC))
+    d_duMI    <- mom_beta_heemod(abs(params$du_MI),     se_disutil_heemod(params$du_MI))
+    d_duSt    <- mom_beta_heemod(abs(params$du_Stroke), se_disutil_heemod(params$du_Stroke))
 
-    # Costs → Gamma(mean, sd)
-    d_cIntIG    <- mom_gamma_heemod(params$c_int_IG)
-    d_cIntUC    <- mom_gamma_heemod(params$c_int_UC)
-    d_cAnnNM_IG <- mom_gamma_heemod(params$c_annTx_NM_IG)
-    d_cAnnNM_UC <- mom_gamma_heemod(params$c_annTx_NM_UC)
-    d_cAnnpMI   <- mom_gamma_heemod(params$c_annTx_pMI)
-    d_cAnnpSt   <- mom_gamma_heemod(params$c_annTx_pSt)
-    d_cIdxMI    <- mom_gamma_heemod(params$c_index_MI)
-    d_cIdxSt    <- mom_gamma_heemod(params$c_index_Stroke)
-    d_cRecMI    <- mom_gamma_heemod(params$c_recur_MI)
-    d_cRecSt    <- mom_gamma_heemod(params$c_recur_Stroke)
+    # Costs → Gamma(mean, sd), SE = se_cost_heemod (±20% of mean / 3.92)
+    d_cIntIG    <- mom_gamma_heemod(params$c_int_IG,        se_cost_heemod(params$c_int_IG))
+    d_cIntUC    <- mom_gamma_heemod(params$c_int_UC,        se_cost_heemod(params$c_int_UC))
+    d_cAnnNM_IG <- mom_gamma_heemod(params$c_annTx_NM_IG,   se_cost_heemod(params$c_annTx_NM_IG))
+    d_cAnnNM_UC <- mom_gamma_heemod(params$c_annTx_NM_UC,   se_cost_heemod(params$c_annTx_NM_UC))
+    d_cAnnpMI   <- mom_gamma_heemod(params$c_annTx_pMI,     se_cost_heemod(params$c_annTx_pMI))
+    d_cAnnpSt   <- mom_gamma_heemod(params$c_annTx_pSt,     se_cost_heemod(params$c_annTx_pSt))
+    d_cIdxMI    <- mom_gamma_heemod(params$c_index_MI,      se_cost_heemod(params$c_index_MI))
+    d_cIdxSt    <- mom_gamma_heemod(params$c_index_Stroke,  se_cost_heemod(params$c_index_Stroke))
+    d_cRecMI    <- mom_gamma_heemod(params$c_recur_MI,      se_cost_heemod(params$c_recur_MI))
+    d_cRecSt    <- mom_gamma_heemod(params$c_recur_Stroke,  se_cost_heemod(params$c_recur_Stroke))
 
     # Build define_psa() — heemod uses formula syntax:
     #   param ~ distribution(args)
@@ -311,42 +351,81 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
     # For dispatched parameters, we define PSA on the underlying
     # IG/UC-suffixed param names. We must re-define parameters to use
     # these PSA-varied names so dispatch_strategy picks them up.
+    #
+    # BUG FIX (2026-08-24): heemod's internal run_psa()/eval_resample() does
+    # NOT preserve the calling environment for the formulas' RHS expressions
+    # when it re-evaluates them per-draw (confirmed via traceback:
+    # eval_resample -> mapply -> qbeta() errors "object 'd_pMI_IG' not
+    # found" even though d_pMI_IG was in scope at define_psa() call time).
+    # This means variable references like `d_pMI_IG$alpha` inside the
+    # formulas silently fail at PSA-run time, not at definition time -- this
+    # PSA path had apparently never been successfully run before. Fixed by
+    # building each formula with the literal numeric alpha/beta/mean/sd
+    # values already substituted in as constants, so nothing needs to be
+    # looked up in any environment when heemod re-evaluates the formula.
+    psa_formula <- function(varname, distname, arg1, arg2) {
+      stats::as.formula(sprintf("%s ~ %s(%.15g, %.15g)", varname, distname, arg1, arg2))
+    }
 
-    psa_def <- define_psa(
-      # ── Probabilities (Beta) ──
-      p_MI_IG_psa     ~ beta(d_pMI_IG$alpha,  d_pMI_IG$beta),
-      p_MI_UC_psa     ~ beta(d_pMI_UC$alpha,  d_pMI_UC$beta),
-      p_Stroke_IG_psa ~ beta(d_pSt_IG$alpha,  d_pSt_IG$beta),
-      p_Stroke_UC_psa ~ beta(d_pSt_UC$alpha,  d_pSt_UC$beta),
-      v_CFR_MI        ~ beta(d_CFR_MI$alpha,   d_CFR_MI$beta),
-      v_CFR_Stroke    ~ beta(d_CFR_St$alpha,   d_CFR_St$beta),
-      v_p_rMI         ~ beta(d_prMI$alpha,     d_prMI$beta),
-      v_p_rStroke     ~ beta(d_prSt$alpha,     d_prSt$beta),
-      v_p_ex_MI       ~ beta(d_pexMI$alpha,    d_pexMI$beta),
-      v_p_ex_Stroke   ~ beta(d_pexSt$alpha,    d_pexSt$beta),
+    # BUG FIX (2026-08-24), correlation structure: previously BOTH p_MI_IG_psa
+    # and p_MI_UC_psa (and the other IG/UC pairs) had their own INDEPENDENT
+    # Beta/Gamma distributions here -- meaning every PSA draw randomly
+    # resampled IG and UC with no relationship between them at all. This
+    # doesn't match the project's own validated PSA convention: baseR's
+    # draw_psa_params() (engine_baseR.R) samples only the UC-side parameters
+    # independently, then derives each IG-side parameter as a FIXED
+    # ratio/difference of that same draw's UC value (preserving the trial's
+    # observed relative treatment effect in every iteration; also confirmed
+    # to match the Excel oracle's own RunPSA() VBA macro -- see
+    # Supplementary Appendix S1.6). Independent IG/UC sampling instead lets
+    # the treatment effect wash out or even reverse at random in a large
+    # fraction of draws -- this was the root cause of the wildly-inflated
+    # PSA CI and the ~38% of draws showing usual care "better" than the
+    # intervention, which should essentially never happen given the model's
+    # fixed relative effect. Fixed by removing the IG-side formulas below
+    # entirely (only *_UC_psa keeps its own independent distribution) and
+    # deriving p_MI/p_Stroke/c_int/c_annTx/u_NM/u_pMI/u_pSt for the IG arm
+    # from the matching UC draw via the fixed ratio/difference in par_psa
+    # below, exactly mirroring draw_psa_params()'s Step 1/Step 2 structure.
+    psa_def <- do.call(define_psa, list(
+      # ── Probabilities (Beta) — UC only; IG derived from UC via fixed ratio ──
+      psa_formula("p_MI_UC_psa",     "beta", d_pMI_UC$alpha,  d_pMI_UC$beta),
+      psa_formula("p_Stroke_UC_psa", "beta", d_pSt_UC$alpha,  d_pSt_UC$beta),
+      psa_formula("v_CFR_MI",        "beta", d_CFR_MI$alpha,  d_CFR_MI$beta),
+      psa_formula("v_CFR_Stroke",    "beta", d_CFR_St$alpha,  d_CFR_St$beta),
+      psa_formula("v_p_rMI",         "beta", d_prMI$alpha,    d_prMI$beta),
+      psa_formula("v_p_rStroke",     "beta", d_prSt$alpha,    d_prSt$beta),
+      psa_formula("v_p_ex_MI",       "beta", d_pexMI$alpha,   d_pexMI$beta),
+      psa_formula("v_p_ex_Stroke",   "beta", d_pexSt$alpha,   d_pexSt$beta),
 
-      # ── Utilities (Beta) ──
-      u_NM_IG_psa     ~ beta(d_uNM_IG$alpha,  d_uNM_IG$beta),
-      u_NM_UC_psa     ~ beta(d_uNM_UC$alpha,  d_uNM_UC$beta),
-      u_pMI_IG_psa    ~ beta(d_upMI_IG$alpha, d_upMI_IG$beta),
-      u_pMI_UC_psa    ~ beta(d_upMI_UC$alpha, d_upMI_UC$beta),
-      u_pSt_IG_psa    ~ beta(d_upSt_IG$alpha, d_upSt_IG$beta),
-      u_pSt_UC_psa    ~ beta(d_upSt_UC$alpha, d_upSt_UC$beta),
-      v_du_MI_abs     ~ beta(d_duMI$alpha,     d_duMI$beta),
-      v_du_Stroke_abs ~ beta(d_duSt$alpha,     d_duSt$beta),
+      # ── Utilities (Beta) — UC only; IG derived from UC via fixed difference ──
+      psa_formula("u_NM_UC_psa",     "beta", d_uNM_UC$alpha,  d_uNM_UC$beta),
+      psa_formula("u_pMI_UC_psa",    "beta", d_upMI_UC$alpha, d_upMI_UC$beta),
+      psa_formula("u_pSt_UC_psa",    "beta", d_upSt_UC$alpha, d_upSt_UC$beta),
+      psa_formula("v_du_MI_abs",     "beta", d_duMI$alpha,    d_duMI$beta),
+      psa_formula("v_du_Stroke_abs", "beta", d_duSt$alpha,    d_duSt$beta),
 
-      # ── Costs (Gamma) ──
-      c_int_IG_psa      ~ gamma(d_cIntIG$mean,    d_cIntIG$sd),
-      c_int_UC_psa      ~ gamma(d_cIntUC$mean,    d_cIntUC$sd),
-      c_annTx_IG_psa    ~ gamma(d_cAnnNM_IG$mean, d_cAnnNM_IG$sd),
-      c_annTx_UC_psa    ~ gamma(d_cAnnNM_UC$mean, d_cAnnNM_UC$sd),
-      v_c_annTx_pMI     ~ gamma(d_cAnnpMI$mean,   d_cAnnpMI$sd),
-      v_c_annTx_pSt     ~ gamma(d_cAnnpSt$mean,   d_cAnnpSt$sd),
-      v_c_index_MI      ~ gamma(d_cIdxMI$mean,     d_cIdxMI$sd),
-      v_c_index_Stroke  ~ gamma(d_cIdxSt$mean,     d_cIdxSt$sd),
-      v_c_recur_MI      ~ gamma(d_cRecMI$mean,     d_cRecMI$sd),
-      v_c_recur_Stroke  ~ gamma(d_cRecSt$mean,     d_cRecSt$sd)
-    )
+      # ── Costs (Gamma) — UC only; IG derived from UC via fixed ratio ──
+      psa_formula("c_int_UC_psa",     "gamma", d_cIntUC$mean,    d_cIntUC$sd),
+      psa_formula("c_annTx_UC_psa",   "gamma", d_cAnnNM_UC$mean, d_cAnnNM_UC$sd),
+      psa_formula("v_c_annTx_pMI",    "gamma", d_cAnnpMI$mean,   d_cAnnpMI$sd),
+      psa_formula("v_c_annTx_pSt",    "gamma", d_cAnnpSt$mean,   d_cAnnpSt$sd),
+      psa_formula("v_c_index_MI",     "gamma", d_cIdxMI$mean,    d_cIdxMI$sd),
+      psa_formula("v_c_index_Stroke", "gamma", d_cIdxSt$mean,    d_cIdxSt$sd),
+      psa_formula("v_c_recur_MI",     "gamma", d_cRecMI$mean,    d_cRecMI$sd),
+      psa_formula("v_c_recur_Stroke", "gamma", d_cRecSt$mean,    d_cRecSt$sd)
+    ))
+
+    # Fixed ratios/differences for correlated IG parameters, computed once
+    # from the base-case values — identical pattern to draw_psa_params()
+    # (engine_baseR.R lines 49-56).
+    ratio_MI_h     <- params$p_MI_IG      / params$p_MI_UC
+    ratio_Stroke_h <- params$p_Stroke_IG  / params$p_Stroke_UC
+    ratio_cIntIG_h <- params$c_int_IG     / params$c_int_UC
+    ratio_cAnnIG_h <- params$c_annTx_NM_IG / params$c_annTx_NM_UC
+    diff_uNM_h     <- params$u_NM_IG     - params$u_NM_UC
+    diff_upMI_h    <- params$u_pMI_IG    - params$u_pMI_UC
+    diff_upSt_h    <- params$u_pSt_IG    - params$u_pSt_UC
 
     # For PSA, we need parameters that reference the PSA-varied values.
     # Redefine parameters so dispatched values use the *_psa draws.
@@ -357,14 +436,14 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
       dr_cost = opts$dr_costs,
       dr_qaly = opts$dr_qalys,
 
-      # PSA-varied event probabilities, dispatched
-      p_MI_IG_psa     = params$p_MI_IG,
+      # PSA-varied event probabilities, dispatched — IG derived from the
+      # matching UC draw via the fixed ratio (correlation-structure fix,
+      # see psa_def above), not independently PSA-varied.
       p_MI_UC_psa     = params$p_MI_UC,
-      p_Stroke_IG_psa = params$p_Stroke_IG,
       p_Stroke_UC_psa = params$p_Stroke_UC,
 
-      p_MI     = dispatch_strategy(IG = p_MI_IG_psa,     UC = p_MI_UC_psa),
-      p_Stroke = dispatch_strategy(IG = p_Stroke_IG_psa, UC = p_Stroke_UC_psa),
+      p_MI     = dispatch_strategy(IG = p_MI_UC_psa * ratio_MI_h,     UC = p_MI_UC_psa),
+      p_Stroke = dispatch_strategy(IG = p_Stroke_UC_psa * ratio_Stroke_h, UC = p_Stroke_UC_psa),
 
       v_CFR_MI      = params$CFR_MI,
       v_CFR_Stroke  = params$CFR_Stroke,
@@ -373,17 +452,16 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
       v_p_ex_MI     = params$p_ex_MI,
       v_p_ex_Stroke = params$p_ex_Stroke,
 
-      # PSA-varied costs, dispatched
-      c_int_IG_psa   = params$c_int_IG,
+      # PSA-varied costs, dispatched — IG derived from the matching UC draw
+      # via the fixed ratio, not independently PSA-varied.
       c_int_UC_psa   = params$c_int_UC,
-      c_annTx_IG_psa = params$c_annTx_NM_IG,
       c_annTx_UC_psa = params$c_annTx_NM_UC,
 
       c_int = dispatch_strategy(
-        IG = ifelse(model_time == 1, c_int_IG_psa, 0),
+        IG = ifelse(model_time == 1, c_int_UC_psa * ratio_cIntIG_h, 0),
         UC = ifelse(model_time == 1, c_int_UC_psa, 0)
       ),
-      c_annTx = dispatch_strategy(IG = c_annTx_IG_psa, UC = c_annTx_UC_psa),
+      c_annTx = dispatch_strategy(IG = c_annTx_UC_psa * ratio_cAnnIG_h, UC = c_annTx_UC_psa),
 
       v_c_annTx_pMI    = params$c_annTx_pMI,
       v_c_annTx_pSt    = params$c_annTx_pSt,
@@ -392,17 +470,16 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
       v_c_recur_MI     = params$c_recur_MI,
       v_c_recur_Stroke = params$c_recur_Stroke,
 
-      # PSA-varied utilities, dispatched
-      u_NM_IG_psa  = params$u_NM_IG,
+      # PSA-varied utilities, dispatched — IG derived from the matching UC
+      # draw via the fixed difference (capped at 1), not independently
+      # PSA-varied.
       u_NM_UC_psa  = params$u_NM_UC,
-      u_pMI_IG_psa = params$u_pMI_IG,
       u_pMI_UC_psa = params$u_pMI_UC,
-      u_pSt_IG_psa = params$u_pSt_IG,
       u_pSt_UC_psa = params$u_pSt_UC,
 
-      u_NM  = dispatch_strategy(IG = u_NM_IG_psa,  UC = u_NM_UC_psa),
-      u_pMI = dispatch_strategy(IG = u_pMI_IG_psa, UC = u_pMI_UC_psa),
-      u_pSt = dispatch_strategy(IG = u_pSt_IG_psa, UC = u_pSt_UC_psa),
+      u_NM  = dispatch_strategy(IG = pmin(1, u_NM_UC_psa  + diff_uNM_h),  UC = u_NM_UC_psa),
+      u_pMI = dispatch_strategy(IG = pmin(1, u_pMI_UC_psa + diff_upMI_h), UC = u_pMI_UC_psa),
+      u_pSt = dispatch_strategy(IG = pmin(1, u_pSt_UC_psa + diff_upSt_h), UC = u_pSt_UC_psa),
 
       # Disutilities (absolute value for PSA, sign applied in state)
       v_du_MI_abs     = abs(params$du_MI),
@@ -484,10 +561,15 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
     # Build psa_params from draws — take one row per iteration (IG rows)
     psa_ig <- psa_raw[psa_raw$.strategy_names == "IG", ]
 
+    # IG columns: reconstructed from the matching UC draw via the fixed
+    # ratio/difference (correlation-structure fix above) rather than read
+    # directly from psa_raw, since p_MI_IG_psa etc. are no longer
+    # independently PSA-varied columns — this reflects what was actually
+    # applied to the IG arm in each iteration, not a constant fallback.
     psa_params_df <- data.frame(
-      p_MI_IG     = if ("p_MI_IG_psa"     %in% names(psa_ig)) psa_ig$p_MI_IG_psa     else rep(params$p_MI_IG, n_psa),
+      p_MI_IG     = if ("p_MI_UC_psa"     %in% names(psa_ig)) psa_ig$p_MI_UC_psa * ratio_MI_h     else rep(params$p_MI_IG, n_psa),
       p_MI_UC     = if ("p_MI_UC_psa"     %in% names(psa_ig)) psa_ig$p_MI_UC_psa     else rep(params$p_MI_UC, n_psa),
-      p_Stroke_IG = if ("p_Stroke_IG_psa" %in% names(psa_ig)) psa_ig$p_Stroke_IG_psa else rep(params$p_Stroke_IG, n_psa),
+      p_Stroke_IG = if ("p_Stroke_UC_psa" %in% names(psa_ig)) psa_ig$p_Stroke_UC_psa * ratio_Stroke_h else rep(params$p_Stroke_IG, n_psa),
       p_Stroke_UC = if ("p_Stroke_UC_psa" %in% names(psa_ig)) psa_ig$p_Stroke_UC_psa else rep(params$p_Stroke_UC, n_psa),
       CFR_MI      = if ("v_CFR_MI"        %in% names(psa_ig)) psa_ig$v_CFR_MI        else rep(params$CFR_MI, n_psa),
       CFR_Stroke  = if ("v_CFR_Stroke"    %in% names(psa_ig)) psa_ig$v_CFR_Stroke    else rep(params$CFR_Stroke, n_psa),
@@ -495,17 +577,17 @@ run_model_heemod <- function(params, opts, hcc_method, psa = FALSE) {
       p_rStroke   = if ("v_p_rStroke"     %in% names(psa_ig)) psa_ig$v_p_rStroke     else rep(params$p_rStroke, n_psa),
       p_ex_MI     = if ("v_p_ex_MI"       %in% names(psa_ig)) psa_ig$v_p_ex_MI       else rep(params$p_ex_MI, n_psa),
       p_ex_Stroke = if ("v_p_ex_Stroke"   %in% names(psa_ig)) psa_ig$v_p_ex_Stroke   else rep(params$p_ex_Stroke, n_psa),
-      u_NM_IG     = if ("u_NM_IG_psa"     %in% names(psa_ig)) psa_ig$u_NM_IG_psa     else rep(params$u_NM_IG, n_psa),
+      u_NM_IG     = if ("u_NM_UC_psa"     %in% names(psa_ig)) pmin(1, psa_ig$u_NM_UC_psa + diff_uNM_h)   else rep(params$u_NM_IG, n_psa),
       u_NM_UC     = if ("u_NM_UC_psa"     %in% names(psa_ig)) psa_ig$u_NM_UC_psa     else rep(params$u_NM_UC, n_psa),
-      u_pMI_IG    = if ("u_pMI_IG_psa"    %in% names(psa_ig)) psa_ig$u_pMI_IG_psa    else rep(params$u_pMI_IG, n_psa),
+      u_pMI_IG    = if ("u_pMI_UC_psa"    %in% names(psa_ig)) pmin(1, psa_ig$u_pMI_UC_psa + diff_upMI_h) else rep(params$u_pMI_IG, n_psa),
       u_pMI_UC    = if ("u_pMI_UC_psa"    %in% names(psa_ig)) psa_ig$u_pMI_UC_psa    else rep(params$u_pMI_UC, n_psa),
-      u_pSt_IG    = if ("u_pSt_IG_psa"    %in% names(psa_ig)) psa_ig$u_pSt_IG_psa    else rep(params$u_pSt_IG, n_psa),
+      u_pSt_IG    = if ("u_pSt_UC_psa"    %in% names(psa_ig)) pmin(1, psa_ig$u_pSt_UC_psa + diff_upSt_h) else rep(params$u_pSt_IG, n_psa),
       u_pSt_UC    = if ("u_pSt_UC_psa"    %in% names(psa_ig)) psa_ig$u_pSt_UC_psa    else rep(params$u_pSt_UC, n_psa),
       du_MI       = if ("v_du_MI_abs"     %in% names(psa_ig)) -psa_ig$v_du_MI_abs     else rep(params$du_MI, n_psa),
       du_Stroke   = if ("v_du_Stroke_abs" %in% names(psa_ig)) -psa_ig$v_du_Stroke_abs else rep(params$du_Stroke, n_psa),
-      c_int_IG      = if ("c_int_IG_psa"    %in% names(psa_ig)) psa_ig$c_int_IG_psa    else rep(params$c_int_IG, n_psa),
+      c_int_IG      = if ("c_int_UC_psa"    %in% names(psa_ig)) psa_ig$c_int_UC_psa * ratio_cIntIG_h  else rep(params$c_int_IG, n_psa),
       c_int_UC      = if ("c_int_UC_psa"    %in% names(psa_ig)) psa_ig$c_int_UC_psa    else rep(params$c_int_UC, n_psa),
-      c_annTx_NM_IG = if ("c_annTx_IG_psa"  %in% names(psa_ig)) psa_ig$c_annTx_IG_psa  else rep(params$c_annTx_NM_IG, n_psa),
+      c_annTx_NM_IG = if ("c_annTx_UC_psa"  %in% names(psa_ig)) psa_ig$c_annTx_UC_psa * ratio_cAnnIG_h else rep(params$c_annTx_NM_IG, n_psa),
       c_annTx_NM_UC = if ("c_annTx_UC_psa"  %in% names(psa_ig)) psa_ig$c_annTx_UC_psa  else rep(params$c_annTx_NM_UC, n_psa),
       c_annTx_pMI   = if ("v_c_annTx_pMI"   %in% names(psa_ig)) psa_ig$v_c_annTx_pMI   else rep(params$c_annTx_pMI, n_psa),
       c_annTx_pSt   = if ("v_c_annTx_pSt"   %in% names(psa_ig)) psa_ig$v_c_annTx_pSt   else rep(params$c_annTx_pSt, n_psa),

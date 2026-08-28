@@ -1,6 +1,10 @@
 # ==============================================================================
-# PROLIFIC CUA — crossover_bias_test.R
+# PROLIFIC CUA — 2b_crossover_scenario_analysis.R
 # ==============================================================================
+# RUN ORDER: independent script. No prerequisite — can be run any time, in any
+# order relative to the other R/validation/2*.R scripts. Does NOT require
+# 1_run_precompute.R to have been run first (sources everything it needs itself).
+#
 # PURPOSE
 #   Settle the direction of bias introduced by the base model's omission of
 #   cross-event transitions (stroke in post-MI patients; MI in post-stroke

@@ -109,7 +109,7 @@ WTP thresholds reported: INR 2,34,859 (1× GDP per capita, MoSPI FY2024-25).
 
 ## Outputs
 
-Produced by `source("run_precompute.R")`. Figures land in `outputs/figures/`; the full
+Produced by `source("1_run_precompute.R")`. Figures land in `outputs/figures/`; the full
 raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved to
 `outputs/res_prolific.rds`. `outputs/` is not tracked in this repo (regenerate locally).
 
@@ -122,7 +122,7 @@ raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved 
 | `fig4a_ceac_10yr.png` / `fig4b_ceac_lifetime.png` | CEAC — 10-year / lifetime PSA |
 | `fig5_EVPI_lifetime.png` | EVPI — lifetime PSA |
 | `fig6_EVPPI_lifetime.png` | EVPPI — lifetime PSA |
-| `outputs/psa_convergence/psa_convergence_{10yr,lifetime}.png` | PSA convergence diagnostic (running-mean stability, see `R/validation/psa_convergence_check.R`) |
+| `outputs/psa_convergence/psa_convergence_{10yr,lifetime}.png` | PSA convergence diagnostic (running-mean stability, see `R/validation/2d_psa_convergence_check.R`) |
 
 ---
 
@@ -133,7 +133,7 @@ raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved 
 3. Run the single master script:
 
    ```r
-   source("run_precompute.R")
+   source("1_run_precompute.R")
    ```
 
    This sources everything it needs (`setup_project.R`, `R/config.R`, the engine files, and the plotting code) and then runs the full pipeline:
@@ -145,11 +145,11 @@ raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved 
 
    It prints an ICER summary to the console, saves all figures to `outputs/figures/`, and saves the raw results to `outputs/res_prolific.rds`.
 
-4. **Validation scripts** — each one is fully self-contained (sources `setup_project.R`, `R/config.R`, and whichever engine files it needs on its own). **There is no run order between them, and none of them depend on `run_precompute.R` having been run.** Run `run_precompute.R` and any subset of these four, in any order:
-   - `R/validation/validate_engines.R` — cross-engine comparison (Excel vs. Base R vs. heemod vs. hesim) and the cohort-conservation internal-consistency check.
-   - `R/validation/crossover_scenario_analysis.R` — tests the effect of permitting cross-over between MI and stroke states.
-   - `R/validation/disutility_convention_sensitivity.R` — quantifies the impact of the survivor-probability vs total-probability disutility weighting convention (see Technical notes below).
-   - `R/validation/psa_convergence_check.R` — checks whether `n_psa` iterations is enough for a stable PSA mean.
+4. **Validation scripts** — each one is fully self-contained (sources `setup_project.R`, `R/config.R`, and whichever engine files it needs on its own). **There is no run order between them, and none of them depend on `1_run_precompute.R` having been run.** Run `1_run_precompute.R` and any subset of these four, in any order:
+   - `R/validation/2a_validate_engines.R` — cross-engine comparison (Excel vs. Base R vs. heemod vs. hesim) and the cohort-conservation internal-consistency check.
+   - `R/validation/2b_crossover_scenario_analysis.R` — tests the effect of permitting cross-over between MI and stroke states.
+   - `R/validation/2c_disutility_convention_sensitivity.R` — quantifies the impact of the survivor-probability vs total-probability disutility weighting convention (see Technical notes below).
+   - `R/validation/2d_psa_convergence_check.R` — checks whether `n_psa` iterations is enough for a stable PSA mean.
 
    Results and interpretation for all three are in [`reports/validation_scenarios.md`](reports/validation_scenarios.md).
 
@@ -188,7 +188,7 @@ install.packages(c("heemod", "hesim", "readxl", "dplyr", "tidyr",
 utility_NoMACE -= p_MI×(1−CFR_MI) × |Disutility_MI| + p_Stroke×(1−CFR_Stroke) × |Disutility_Stroke|
 ```
 
-The same convention is used for recurrent-event disutilities in the Post-MI/Post-stroke states. Disutility values are typically measured (TTO/EQ-5D) in survivor populations, so applying them to non-survivors would double-count the QALY loss already captured by the transition to Dead. Quantified impact of this choice is in `R/validation/disutility_convention_sensitivity.R`.
+The same convention is used for recurrent-event disutilities in the Post-MI/Post-stroke states. Disutility values are typically measured (TTO/EQ-5D) in survivor populations, so applying them to non-survivors would double-count the QALY loss already captured by the transition to Dead. Quantified impact of this choice is in `R/validation/2c_disutility_convention_sensitivity.R`.
   Excel implementation: `M Trace IG`/`M Trace UC` sheets, columns BH–BK, updated to reference the "Index MI survivors" / "Index Stroke survivors" columns (and equivalent inline survivor calculations for recurrent events) instead of the raw total-event count columns. `engine_baseR.R` matches this convention.
   **Cost probability convention is unaffected** — index/recurrent event costs still correctly use total event probability (see below), since that convention has a different and unimpeachable justification (resource consumption regardless of survival outcome).
 

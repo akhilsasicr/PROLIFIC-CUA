@@ -1,6 +1,10 @@
 # ==============================================================================
-# PROLIFIC CUA — disutility_convention_sensitivity.R
+# PROLIFIC CUA — 2c_disutility_convention_sensitivity.R
 # ==============================================================================
+# RUN ORDER: independent script. No prerequisite — can be run any time, in any
+# order relative to the other R/validation/2*.R scripts. Does NOT require
+# 1_run_precompute.R to have been run first (sources everything it needs itself).
+#
 # PURPOSE
 #   Quantify the impact of the acute-event disutility weighting convention used
 #   in the production model.
@@ -17,12 +21,12 @@
 #   This script re-implements the deterministic engine with a toggle between
 #   the two conventions and measures the resulting change in the ICER at both
 #   the 10-year and lifetime horizons, to confirm the magnitude reported in the
-#   manuscript (10-year ICER +0.72%, lifetime ICER -0.25%, no change in the
+#   manuscript (10-year ICER -0.72%, lifetime ICER -0.25%, no change in the
 #   cost-effectiveness conclusion at either horizon) is reproducible from a
 #   saved, version-controlled script rather than only from a session record.
 #
 # This is a diagnostic/validation script. It does NOT modify the production
-# engine (engine_baseR.R) and is not sourced by run_precompute.R.
+# engine (engine_baseR.R) and is not sourced by 1_run_precompute.R.
 # ==============================================================================
 
 suppressMessages({

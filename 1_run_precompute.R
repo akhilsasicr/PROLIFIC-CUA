@@ -1,6 +1,10 @@
 # ==============================================================================
-# PROLIFIC CUA — run_precompute.R
+# PROLIFIC CUA — 1_run_precompute.R
 # ==============================================================================
+# RUN ORDER: master entry point. Run this first — everything else in this
+# project (R/validation/2a-2d_*.R) is independent of it and can be run
+# separately, any time, in any order.
+#
 # Master script to run the active engine, compute deterministic and PSA results,
 # DSA tornado, and VOI analysis. Saves all outputs.
 # ==============================================================================
