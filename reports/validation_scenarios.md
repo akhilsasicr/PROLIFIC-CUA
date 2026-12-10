@@ -1,9 +1,11 @@
 # Validation scenario results
 
 Results from the diagnostic scripts in `R/validation/`. All three re-run against the current
-base case (2026-08-24: corrected recurrent-MI probability, updated cost parameters including
-recurrent-event costs, SRS 2020-2024 background mortality). Each script also saves its full
-results to `outputs/validation/` or `outputs/psa_convergence/` when run.
+base case (2026-12-10, workbook v8: stroke-medication weighting and post-MI enalapril price
+corrections, `Cost_index_Stroke` / `Cost_recurrent_Stroke` 18,119.50, `Cost_annualTx_post_MI`
+16,354.38, `Cost_annualTx_post_stroke` 10,831.53; 2026-09-01: stroke-cost correction; prior 2026-08-24: corrected recurrent-MI probability, updated cost
+parameters including recurrent-event costs, SRS 2020-2024 background mortality). Each script also
+saves its full results to `outputs/validation/` or `outputs/psa_convergence/` when run.
 
 ## Cross-event transition omission (`2b_crossover_scenario_analysis.R`)
 
@@ -19,12 +21,12 @@ That's 12 scenarios across both horizons.
 
 In every one of the 12 scenarios, usual care picks up more cross-over events than the
 intervention arm, and adding those events always increases the intervention's incremental QALY
-gain, never decreases it. At 10 years the ICER moves from 77,327 down to between 75,467 and
-76,779 depending on the scenario. At the lifetime horizon it stays clearly cost-effective
-throughout (655 up to 1,833, still far under the willingness-to-pay threshold of 234,859).
+gain, never decreases it. At 10 years the ICER moves from 80,115 down to between 78,211 and
+79,554 depending on the scenario. At the lifetime horizon the ICER rises (2,915 up to 3,912)
+but stays far under the willingness-to-pay threshold of 234,859.
 
-So the omission is a conservative simplification — leaving it out understates the intervention's
-benefit rather than overstating it.
+So the omission understates the intervention's QALY benefit in every scenario; at the lifetime
+horizon it also understates the extra cost, but the conclusion does not change.
 
 ## Disutility convention (`2c_disutility_convention_sensitivity.R`)
 
@@ -34,8 +36,8 @@ QALY loss to everyone who has the event, including those who die from it - but t
 the death itself, since dying already removes all future QALYs on its own.
 
 The script checks what would happen if the total-probability convention were used instead. At 10
-years the ICER would move by -0.72% (77,327 to 76,770); at the lifetime horizon by -0.25% (655
-to 653). Neither changes which side of the cost-effectiveness threshold the result falls on -
+years the ICER would move by -0.72% (80,115 to 79,538); at the lifetime horizon by -0.25% (2,915
+to 2,908). Neither changes which side of the cost-effectiveness threshold the result falls on -
 the choice of convention doesn't affect the study's conclusion, it's a small effect either way.
 
 ## PSA convergence (`2d_psa_convergence_check.R`)

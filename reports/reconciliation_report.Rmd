@@ -4,7 +4,7 @@ subtitle: "R implementations validated against the Excel reference workbook"
 author: "[AUTHOR NAME(S) — to be completed before circulation]"
 date: "Generated `r format(Sys.Date(), '%d %B %Y')`"
 params:
-  workbook: "CEA_FBLI_2026_Aug_24_v6.xlsm"
+  workbook: "model excels/CEA_FBLI_2026_DEC_3_v8.xlsm"
   tol_rel: 1.0e-6
   run_cross_engine: TRUE
 output:

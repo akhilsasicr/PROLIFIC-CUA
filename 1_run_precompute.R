@@ -92,18 +92,16 @@ run_precompute <- function() {
   # ── Save Figures ──────────────────────────────────────────────────────
   cat("\n=== Saving Figures ===\n")
   
-  # Tornado plots
-  p_tornado_icer_lt <- plot_tornado(dsa_lifetime, metric = "icer")
-  ggsave(here::here("outputs", "figures", "fig2b_tornado_lifetime.png"), p_tornado_icer_lt, width = 10, height = 6, dpi = 150)
-  
-  p_tornado_nmb_lt <- plot_tornado(dsa_lifetime, metric = "nmb")
-  ggsave(here::here("outputs", "figures", "fig2d_tornado_lifetime.png"), p_tornado_nmb_lt, width = 10, height = 6, dpi = 150)
-  
-  p_tornado_icer_10 <- plot_tornado(dsa_10yr, metric = "icer")
-  ggsave(here::here("outputs", "figures", "fig2a_tornado_10yr.png"), p_tornado_icer_10, width = 10, height = 6, dpi = 150)
-  
+  # Tornado plots — incremental NMB only (2026-12-10). The ICER tornado was
+  # dropped from the manuscript and the pipeline: with a small incremental QALY
+  # gain the ICER ratio magnifies cost parameters and is hard to read, while
+  # NMB is linear and reads directly against the threshold. The DSA table in
+  # res_prolific.rds still holds ICERs for every scenario.
   p_tornado_nmb_10 <- plot_tornado(dsa_10yr, metric = "nmb")
-  ggsave(here::here("outputs", "figures", "fig2c_tornado_10yr.png"), p_tornado_nmb_10, width = 10, height = 6, dpi = 150)
+  ggsave(here::here("outputs", "figures", "fig2a_tornado_nmb_10yr.png"), p_tornado_nmb_10, width = 10, height = 6, dpi = 150)
+
+  p_tornado_nmb_lt <- plot_tornado(dsa_lifetime, metric = "nmb")
+  ggsave(here::here("outputs", "figures", "fig2b_tornado_nmb_lifetime.png"), p_tornado_nmb_lt, width = 10, height = 6, dpi = 150)
   
   # EVPI plot
   if (!is.null(evpi_res)) {
