@@ -40,3 +40,6 @@ Model image.tif
 data/ParameterSheet_ProlificModel_20251212.xlsx
 data/ParameterSheet_ProlificModel_20251212_updated.xlsx
 .positai
+
+# Local Excel workbook folder (workbooks are not tracked; see note above)
+model excels/

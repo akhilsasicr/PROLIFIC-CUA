@@ -87,7 +87,7 @@ All parameters loaded from `data/inputs/Model_input_parameters.xlsx` — nothing
 
 | Analysis | Method | Range / iterations |
 |---|---|---|
-| OWSA (tornado) | One-way, ±20% base case | 29 parameters |
+| OWSA (tornado) | One-way, ±20% base case (utilities: ±20% of distance from 1). The 7 IG/UC pairs are varied as "both arms" (UC value, IG following at the base ratio/difference) and "IG-UC difference" (gap ±20%) | 31 scenarios, incremental NMB |
 | PSA | Beta (probabilities/utilities), Gamma (costs) | 5,000 iterations |
 | EVPI / EVPPI | dampack::calc_evpi() and dampack::calc_evppi() on PSA output | 10-year horizon (base case)
 
@@ -115,8 +115,8 @@ raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved 
 
 | File | Content |
 |---|---|
-| `fig2a_tornado_10yr.png` / `fig2c_tornado_10yr.png` | Tornado diagram, ICER / NMB — 10-year DSA |
-| `fig2b_tornado_lifetime.png` / `fig2d_tornado_lifetime.png` | Tornado diagram, ICER / NMB — lifetime DSA |
+| `fig2a_tornado_nmb_10yr.png` | Tornado diagram, incremental NMB per person — 10-year DSA |
+| `fig2b_tornado_nmb_lifetime.png` | Tornado diagram, incremental NMB per person — lifetime DSA |
 | `fig3a_ceplane_10yr.png` / `fig3b_ceplane_lifetime.png` | CE-plane (absolute, per-strategy cost/effectiveness cloud) — 10-year / lifetime PSA |
 | `fig3c_ceplane_incremental_10yr.png` / `fig3d_ceplane_incremental_lifetime.png` | Incremental CE-plane (Δcost vs ΔQALY, IG vs UC) — 10-year / lifetime PSA |
 | `fig4a_ceac_10yr.png` / `fig4b_ceac_lifetime.png` | CEAC — 10-year / lifetime PSA |
@@ -129,7 +129,7 @@ raw result set (deterministic + PSA + DSA + EVPI/EVPPI, both horizons) is saved 
 ## How to run
 
 1. Open `cua_prolific.Rproj` in RStudio (this sets the working directory correctly for the `here` package).
-2. Confirm `data/inputs/Model_input_parameters.xlsx` is present — this is the file `R/config.R` actually loads, kept in sync with the master Excel workbook (`CEA_FBLI_2026_Aug_24_v6.xlsm`).
+2. Confirm `data/inputs/Model_input_parameters.xlsx` is present — this is the file `R/config.R` actually loads, kept in sync with the master Excel workbook (`CEA_FBLI_2026_DEC_3_v8.xlsm`, kept locally, not tracked in this repo).
 3. Run the single master script:
 
    ```r
